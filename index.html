@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>聖誕交換任務抽籤</title>
-<meta name="claude:search" content="A Christmas task-exchange board where each participant writes one or more support vouchers they are willing to do for a colleague, such as running errands or bringing snacks. The host then runs a draw that assigns every voucher to someone other than its writer, each person receiving as many as they put in, and everyone sees who got which voucher. Dark pine-green and gold holiday styling, like a Secret Santa or gift-exchange draw tool.">
+<meta name="claude:search" content="A Christmas task-exchange board where each participant writes one editable support voucher they are willing to do for a colleague, such as running errands or bringing snacks. Once the host opens the draw, each person draws a voucher on their own phone, never their own, and everyone sees the results live. Dark pine-green and gold holiday styling, like a Secret Santa or gift-exchange draw tool.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -50,6 +50,10 @@ input:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px soli
 .mycard ul{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:10px;text-align:start}
 .mycard li{background:#ffffff1f;border-radius:10px;padding:10px 12px}
 .mycard li b{display:block;font-size:18px;overflow-wrap:anywhere}
+.prog{display:flex;gap:12px;align-items:center;margin:6px 0 14px;font-weight:700}.bar{flex:1;height:12px;border-radius:99px;background:#ffffff22;overflow:hidden}.bar i{display:block;height:100%;background:var(--gold);transition:width .4s}
+.pick{text-align:center;margin:10px 0}.btn.big{width:100%;max-width:420px;min-height:64px;font-size:22px;border-radius:14px}
+.btn.lite{color:#f7ecd0;border-color:#ffffff55}
+.v.gone{opacity:.45}.v.gone::after{content:"已被抽走";position:absolute;top:10px;right:10px;font-size:12px;font-weight:700;color:var(--red)}
 .rule{margin-top:16px;padding:12px 14px;border-radius:10px;background:light-dark(#f4ecd4,#0f3326);font-size:14px}
 .rule b{color:var(--red)}
 .msg{font-size:14px;color:var(--soft);min-height:1.4em;margin:8px 0 0}
@@ -104,7 +108,7 @@ footer{text-align:center;color:var(--soft);font-size:13px;padding:0 20px 30px}
   <div class="grid">
     <section class="panel" id="formPanel">
       <h2>寫下你的支援券</h2>
-      <p class="hint">寫下你願意為同事做的事，一個人可以投好幾張（最多 10 張），抽籤後會交給其他同事兌換。</p>
+      <p class="hint">每人寫一張你願意為同事做的事，抽籤後會交給另一位同事兌換。送出後在抽籤前都可以修改。</p>
       <form id="f">
         <label for="name">你的名字</label>
         <input id="name" maxlength="20" autocomplete="off" placeholder="例如：小美老師" required>
@@ -113,12 +117,9 @@ footer{text-align:center;color:var(--soft);font-size:13px;padding:0 20px 30px}
         <div class="ideas" id="ideas"></div>
         <div class="row">
           <button class="btn" id="save" type="submit">放進抽獎箱</button>
+          <button class="btn alt" id="withdraw" type="button" hidden>撤回我的支援券</button>
         </div>
         <p class="msg" id="msg" role="status"></p>
-        <div id="mineBox" hidden>
-          <label>我投的支援券（<span id="mineN">0</span> 張）</label>
-          <ul class="mine" id="mineList"></ul>
-        </div>
       </form>
       <div class="rule">
         <b>✕ 不交換專業工作</b>（如代課、改作業、寫報告）<br>
@@ -135,12 +136,17 @@ footer{text-align:center;color:var(--soft);font-size:13px;padding:0 20px 30px}
 
   <section id="drawBand">
     <h2>抽籤</h2>
-    <p class="hint" id="drawHint">等所有人都寫好後，由主持人按下抽籤。每張支援券都會交給「不是寫的人」。</p>
-    <div class="row" id="hostRow" hidden>
-      <button class="btn gold" id="drawBtn" type="button">開始抽籤</button>
-      <button class="btn alt" id="resetBtn" type="button" hidden style="color:#f7ecd0;border-color:#ffffff55">清除結果、重新開放</button>
+    <p class="hint" id="drawHint">等所有人都寫好後，主持人會開放抽籤，大家再用自己的手機抽一張。</p>
+    <div class="prog" id="prog" hidden><div class="bar"><i id="bar"></i></div><span id="progT"></span></div>
+    <div class="pick" id="pickBox" hidden>
+      <button class="btn gold big" id="pickBtn" type="button">🎁 抽一張支援券</button>
     </div>
     <div class="spin" id="spin" hidden aria-live="polite"></div>
+    <div class="row" id="hostRow" hidden>
+      <button class="btn gold" id="openBtn" type="button">開放抽籤（鎖定支援券）</button>
+      <button class="btn alt lite" id="autoBtn" type="button" hidden>幫還沒抽的人抽完</button>
+      <button class="btn alt lite" id="resetBtn" type="button" hidden>全部清除、重新開放填寫</button>
+    </div>
     <div class="result" id="result" hidden>
       <div class="mycard pop" id="mycard"></div>
       <div>
@@ -155,7 +161,7 @@ footer{text-align:center;color:var(--soft);font-size:13px;padding:0 20px 30px}
     </div>
   </section>
 </main>
-<footer>寫好後可隨時修改，抽籤後就鎖定囉。✨ 兌換期限貫穿 2027 全年</footer>
+<footer>抽籤開放前都可以修改支援券。✨ 兌換期限貫穿 2027 全年</footer>
 
 <script>
 {
@@ -165,83 +171,88 @@ const IDEAS = ['幫忙跑腿郵局一次','幫當值日生一週','請喝一杯�
 $('ideas').innerHTML = IDEAS.map(t => `<button type="button" data-t="${esc(t)}">${esc(t)}</button>`).join('');
 $('ideas').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { $('task').value = b.dataset.t; $('task').dispatchEvent(new Event('input',{bubbles:true})); } });
 
-const MAX = 10;
-let db = null, me = null, owner = false, people = [], tasks = [], draw = null, busy = false;
+let db = null, me = null, owner = false, people = [], tasks = [], claims = [], open = false, busy = false;
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
 function setMsg(t){ $('msg').textContent = t; }
-// 舊格式 {name, task} 也能讀：轉成 items 陣列
-const itemsOf = d => Array.isArray(d.items) ? d.items.filter(x => x && x.t) : d.task ? [{ t: d.task, at: d.at || 0 }] : [];
+// 舊格式 {name, task} 也能讀
+const itemsOf = d => (Array.isArray(d.items) ? d.items.filter(x => x && x.t) : d.task ? [{ t: d.task, at: d.at || 0 }] : []).slice(0, 1);
 const myDoc = () => people.find(p => p.id === me);
+const myTask = () => tasks.find(t => t.id === me);
+const myClaim = () => claims.find(c => c.id === me);
+const nameOf = id => tasks.find(t => t.id === id)?.name || '同事';
+
+// 同一張券被兩人同時抽到時：先抽的人（時間早、同時則 id 小）算數
+function winners(list){
+  const best = {};
+  for (const c of list) { const b = best[c.from]; if (!b || c.at < b.at || (c.at === b.at && c.id < b.id)) best[c.from] = c; }
+  return list.filter(c => best[c.from] === c);
+}
+
+// 幫一個人挑券：不能是自己的、不能是已被抽走的；若只剩一個人沒抽而他的券還在，就必須抽他的，避免他最後只剩自己那張
+function pickFor(uid, list){
+  const taken = new Set(list.map(c => c.from)), drawn = new Set(list.map(c => c.id));
+  const avail = tasks.filter(t => t.id !== uid && !taken.has(t.id));
+  const others = tasks.filter(t => t.id !== uid && !drawn.has(t.id));
+  if (!avail.length) return null;
+  if (others.length === 1) { const must = avail.find(v => v.id === others[0].id); if (must) return must; }
+  return avail[Math.floor(Math.random() * avail.length)];
+}
 
 function render(){
-  const locked = !!draw;
-  const mine = myDoc(), myItems = mine ? mine.items : [];
-  $('n').textContent = tasks.length;
-  $('save').disabled = locked || !db || myItems.length >= MAX;
-  ['name','task'].forEach(i => $(i).disabled = locked || !db);
-  if (locked) setMsg('抽籤已完成，支援券已鎖定。');
-  else if (myItems.length >= MAX) setMsg(`已達上限 ${MAX} 張。`);
+  const has = !!myTask(), done = winners(claims).length, total = tasks.length;
+  $('n').textContent = total;
+  $('save').textContent = has ? '儲存修改' : '放進抽獎箱';
+  $('withdraw').hidden = !has || open;
+  ['name','task','save'].forEach(i => $(i).disabled = open || !db);
+  if (open) setMsg('抽籤已開放，支援券已鎖定。');
 
-  $('mineBox').hidden = !myItems.length;
-  $('mineN').textContent = myItems.length;
-  $('mineList').innerHTML = myItems.map((x,i) => `<li><span>${esc(x.t)}</span><button type="button" data-i="${i}" aria-label="刪除：${esc(x.t)}"${locked?' disabled':''}>刪除</button></li>`).join('');
-
-  $('wall').innerHTML = tasks.length ? tasks.map((t,i) => `
-    <div class="v${t.id===me?' mine':''}">
+  $('wall').innerHTML = total ? tasks.map((t,i) => `
+    <div class="v${t.id===me?' mine':''}${winners(claims).some(c=>c.from===t.id)?' gone':''}">
       <div class="no">2027 任務券 No.${String(i+1).padStart(2,'0')}</div>
       <div class="t">${esc(t.task)}</div>
       <div class="by">— ${esc(t.name)}</div>
     </div>`).join('') : '<div class="empty">還沒有人放支援券，來當第一個吧！</div>';
 
-  const writers = new Set(tasks.map(t => t.id)).size;
-  $('hostRow').hidden = !owner;
-  $('drawBtn').hidden = locked;
-  $('drawBtn').disabled = writers < 2 || busy;
-  $('resetBtn').hidden = !locked;
-  $('drawHint').textContent = locked
-    ? `抽籤完成！共 ${draw.pairs.length} 張支援券已分配。`
-    : owner ? `目前 ${writers} 人、共 ${tasks.length} 張，至少要 2 個人參加才能抽籤。你是主持人，準備好就按下抽籤。`
-            : '等所有人都寫好後，由主持人按下抽籤。每張支援券都會交給「不是寫的人」。';
+  const mine = myClaim();
+  $('prog').hidden = !open;
+  $('bar').style.width = total ? (done / total * 100) + '%' : '0';
+  $('progT').textContent = `已抽 ${done} / ${total} 人`;
+  $('pickBox').hidden = !open || !has || !!mine || busy;
+  $('pickBtn').disabled = busy;
 
-  $('result').hidden = !locked || busy;
-  if (locked && !busy) renderResult();
+  $('hostRow').hidden = !owner;
+  $('openBtn').hidden = open;
+  $('openBtn').disabled = total < 2 || busy;
+  $('autoBtn').hidden = !open || done >= total;
+  $('resetBtn').hidden = !open;
+
+  $('drawHint').textContent = !open
+    ? (owner ? `目前 ${total} 張，至少 2 張才能開放。大家都寫好後，按「開放抽籤」讓大家用手機自己抽。`
+             : '等所有人都寫好後，主持人會開放抽籤，大家再用自己的手機抽一張。')
+    : done >= total ? '🎉 全部抽完了！每個人抽到的都不是自己寫的那張。'
+    : !has ? '抽籤進行中。你這次沒有投支援券，可以在下面看大家抽到什麼。'
+    : mine ? '你已經抽過了，下面可以看到大家的結果（即時更新）。'
+    : '輪到你了！按下按鈕，從抽獎箱抽一張別人的支援券。';
+
+  $('result').hidden = !open;
+  if (open) renderResult();
 }
 
 function renderResult(){
-  const got = draw.pairs.filter(x => x.to === me);
-  $('mycard').innerHTML = got.length
-    ? `<div class="lab">${esc(got[0].toName)}，你抽到 ${got.length} 張支援券</div>
-       <ul>${got.map(p => `<li><b>${esc(p.task)}</b>向 ${esc(p.fromName)} 兌換</li>`).join('')}</ul>
-       <div class="from" style="margin-top:12px">請在 2027 年內兌換 🎁</div>`
-    : `<div class="lab">這次你沒有參加抽籤</div><div class="big">看看大家抽到什麼吧！</div>`;
+  const c = myClaim();
+  $('mycard').innerHTML = c
+    ? `<div class="lab">${esc(nameOf(me))}，你抽到的支援券是</div><div class="big">${esc(c.task)}</div><div class="from">請在 2027 年內向 <b>${esc(nameOf(c.from) || c.fromName)}</b> 兌換 🎁</div>`
+    : myTask() ? `<div class="lab">你還沒抽</div><div class="big">按上面的按鈕抽一張吧！</div>`
+               : `<div class="lab">這次你沒有參加</div><div class="big">看看大家抽到什麼吧！</div>`;
   const q = $('q').value.trim();
-  const rows = draw.pairs.slice().sort((a,b) => a.toName.localeCompare(b.toName, 'zh-Hant')).filter(x => !q || x.toName.includes(q) || x.fromName.includes(q));
-  $('tb').innerHTML = rows.map(x => `<tr><td>${esc(x.toName)}</td><td>${esc(x.task)}</td><td>${esc(x.fromName)}</td></tr>`).join('')
-    || '<tr><td colspan="3">找不到符合的名字</td></tr>';
+  const rows = winners(claims).slice().sort((a,b) => a.at - b.at).map(x => ({ to: nameOf(x.id), task: x.task, from: nameOf(x.from) }))
+    .filter(x => !q || x.to.includes(q) || x.from.includes(q));
+  $('tb').innerHTML = rows.map(x => `<tr><td>${esc(x.to)}</td><td>${esc(x.task)}</td><td>${esc(x.from)}</td></tr>`).join('')
+    || `<tr><td colspan="3">${claims.length ? '找不到符合的名字' : '還沒有人抽，等第一位幸運兒！'}</td></tr>`;
 }
-$('q').addEventListener('input', () => draw && renderResult());
-
-const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-
-// 分配規則：每張券都交給「不是寫的人」，而且每個人拿到的張數 = 自己投的張數（投幾張、換幾張）
-function assign(list){
-  const v = shuffle(list.slice()), n = v.length;
-  for (let tries = 0; tries < 300; tries++) {
-    const r = shuffle(v.map(x => x.id));
-    for (let i = 0; i < n; i++) if (r[i] === v[i].id) {
-      const j = [...Array(n).keys()].find(j => r[j] !== v[i].id && r[i] !== v[j].id);
-      if (j !== undefined) [r[i], r[j]] = [r[j], r[i]];
-    }
-    if (r.every((id, i) => id !== v[i].id)) return v.map((x, i) => pair(x, r[i]));
-  }
-  // 有人投的券超過總數一半時，無法「投幾張換幾張」，改成平均分給其他人
-  const got = {}; const ids = [...new Set(v.map(x => x.id))];
-  return v.map(x => {
-    const c = shuffle(ids.filter(id => id !== x.id)).sort((a, b) => (got[a] || 0) - (got[b] || 0))[0];
-    got[c] = (got[c] || 0) + 1; return pair(x, c);
-  });
-}
-function pair(x, to){ return { to, toName: people.find(p => p.id === to)?.name || '同事', task: x.task, fromName: x.name }; }
+$('q').addEventListener('input', () => open && renderResult());
 
 async function saveMine(items){
   const name = $('name').value.trim() || myDoc()?.name || '';
@@ -251,52 +262,97 @@ async function saveMine(items){
 
 $('f').addEventListener('submit', async e => {
   e.preventDefault();
-  if (!db || !me || draw) return;
+  if (!db || !me || open) return;
   const name = $('name').value.trim(), task = $('task').value.trim();
-  if (!name) return setMsg('請先填寫你的名字。');
-  const items = (myDoc()?.items || []).slice();
-  if (!task) {
-    if (!items.length) return setMsg('請填寫任務內容。');
-    try { await saveMine(items); setMsg('名字已更新。'); } catch { setMsg('沒有存成功，請再試一次。'); }
-    return;
-  }
-  if (items.length >= MAX) return setMsg(`每人最多 ${MAX} 張。`);
+  if (!name || !task) return setMsg('請填寫名字和任務內容。');
+  const had = myDoc()?.items[0];
   $('save').disabled = true; setMsg('儲存中…');
   try {
-    await saveMine([...items, { t: task, at: Date.now() }]);
-    $('task').value = ''; $('task').dispatchEvent(new Event('input', { bubbles: true }));
-    setMsg('已放進抽獎箱！可以繼續寫下一張。');
+    await saveMine([{ t: task, at: had?.at || Date.now() }]);
+    setMsg(had ? '已儲存修改！' : '已放進抽獎箱！開放抽籤前都可以回來修改。');
   } catch { setMsg('沒有存成功，可能沒有寫入權限，請聯絡主持人。'); }
   $('save').disabled = false;
 });
 
-$('mineList').addEventListener('click', async e => {
-  const b = e.target.closest('button[data-i]');
-  if (!b || !db || !me || draw) return;
-  const items = (myDoc()?.items || []).slice(); items.splice(+b.dataset.i, 1);
-  b.disabled = true;
-  try { await saveMine(items); setMsg('已刪除一張。'); } catch { setMsg('刪除失敗，請再試一次。'); b.disabled = false; }
+$('withdraw').addEventListener('click', async () => {
+  if (!db || !me || open) return;
+  try { await saveMine([]); $('task').value = ''; setMsg('已撤回。'); }
+  catch { setMsg('撤回失敗，請再試一次。'); }
 });
 
-$('drawBtn').addEventListener('click', async () => {
-  if (!db || new Set(tasks.map(t => t.id)).size < 2 || busy) return;
-  busy = true; render();
+async function spinShow(){
   const spin = $('spin'); spin.hidden = false;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  for (let k = 0; k < (reduce ? 1 : 18); k++) {
+  for (let k = 0; k < (reduce ? 1 : 16); k++) {
     spin.textContent = '🎄 ' + tasks[Math.floor(Math.random() * tasks.length)].task;
-    await new Promise(r => setTimeout(r, 90 + k * 8));
+    await wait(90 + k * 10);
   }
-  try { await db.doc('draw/result').set({ pairs: assign(tasks), at: Date.now() }); spin.hidden = true; }
-  catch { spin.textContent = '抽籤沒有存成功，請再試一次。'; }
+}
+
+// 自己抽一張
+let tries = 0;
+async function pickMine(){
+  if (!db || !me || !open || !myTask() || myClaim() || busy) return;
+  busy = true; render();
+  await spinShow();
+  const v = pickFor(me, claims);
+  if (!v) { $('spin').textContent = '抽獎箱裡沒有可以抽的券了，請聯絡主持人。'; busy = false; render(); return; }
+  try {
+    await db.doc('claims/' + me).set({ from: v.id, task: v.task, fromName: v.name, at: Date.now() });
+    $('spin').hidden = true;
+  } catch { $('spin').textContent = '沒有抽成功，請再按一次。'; }
+  busy = false; render();
+}
+$('pickBtn').addEventListener('click', () => { tries = 0; pickMine(); });
+
+// 有人同時抽到同一張時，晚到的人自動重抽
+async function fixConflict(){
+  const mine = myClaim();
+  if (!mine || busy || tries > 5) return;
+  if (winners(claims).includes(mine)) return;
+  tries++;
+  try { await db.doc('claims/' + me).delete(); } catch { return; }
+  $('spin').hidden = false; $('spin').textContent = '這張剛好被別人先抽走了，幫你重抽…';
+  await wait(400 + Math.random() * 600);
+  pickMine();
+}
+
+$('openBtn').addEventListener('click', async () => {
+  if (!db || tasks.length < 2) return;
+  try { await db.doc('draw/state').set({ open: true, at: Date.now() }); } catch {}
+});
+
+// 主持人：幫還沒抽的人一次抽完
+$('autoBtn').addEventListener('click', async () => {
+  if (!db || busy) return;
+  busy = true; render();
+  const list = winners(claims).slice();
+  const drawn = new Set(list.map(c => c.id)), taken = new Set(list.map(c => c.from));
+  const R = tasks.filter(t => !drawn.has(t.id)), V = tasks.filter(t => !taken.has(t.id));
+  const writes = [];
+  if (R.length === 1 && V.length === 1 && V[0].id === R[0].id) {
+    // 最後一人只剩自己的券：和一位已抽的人交換
+    const c = shuffle(list.slice())[0];
+    writes.push([R[0].id, tasks.find(t => t.id === c.from)], [c.id, V[0]]);
+  } else {
+    let ok = null;
+    for (let k = 0; k < 500 && !ok; k++) { const s = shuffle(V.slice()); if (s.every((v,i) => v.id !== R[i].id)) ok = s; }
+    if (ok) R.forEach((p,i) => writes.push([p.id, ok[i]]));
+  }
+  try { for (const [to, v] of writes) await db.doc('claims/' + to).set({ from: v.id, task: v.task, fromName: v.name, at: Date.now() }); }
+  catch { $('spin').hidden = false; $('spin').textContent = '有些沒有存成功，請再按一次。'; }
   busy = false; render();
 });
 
 $('resetBtn').addEventListener('click', async () => {
+  const b = $('resetBtn');
   if (!db) return;
-  if ($('resetBtn').dataset.sure !== '1') { $('resetBtn').dataset.sure = '1'; $('resetBtn').textContent = '確定要清除？再按一次'; return; }
-  $('resetBtn').dataset.sure = ''; $('resetBtn').textContent = '清除結果、重新開放';
-  try { await db.doc('draw/result').delete(); } catch {}
+  if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = '確定要清除所有抽籤結果？再按一次'; return; }
+  b.dataset.sure = ''; b.textContent = '全部清除、重新開放填寫';
+  try {
+    for (const c of claims.slice()) await db.doc('claims/' + c.id).delete();
+    await db.doc('draw/state').delete();
+  } catch {}
 });
 
 async function start(){
@@ -308,13 +364,18 @@ async function start(){
   db.collection('tasks').onSnapshot(s => {
     clearTimeout(timer);
     people = s.docs.map(x => { const d = x.data(); return { id: x.id, name: d.name || '同事', at: d.at || 0, items: itemsOf(d) }; });
-    tasks = people.flatMap(p => p.items.map(it => ({ id: p.id, name: p.name, task: it.t, at: it.at || p.at })))
+    tasks = people.filter(p => p.items.length).map(p => ({ id: p.id, name: p.name, task: p.items[0].t, at: p.items[0].at || p.at }))
                   .sort((a,b) => (a.at||0) - (b.at||0));
     const mine = myDoc();
     if (mine && !$('name').value) $('name').value = mine.name;
+    if (mine?.items[0] && !$('task').value) $('task').value = mine.items[0].t;
     render();
   }, () => { clearTimeout(timer); $('wall').innerHTML = '<div class="empty">讀取失敗，請重新整理頁面。</div>'; });
-  db.doc('draw/result').onSnapshot(s => { draw = s.exists ? s.data() : null; render(); }, () => {});
+  db.collection('claims').onSnapshot(s => {
+    claims = s.docs.map(x => { const d = x.data(); return { id: x.id, from: d.from, task: d.task, fromName: d.fromName, at: d.at || 0 }; });
+    render(); fixConflict();
+  }, () => {});
+  db.doc('draw/state').onSnapshot(s => { open = !!(s.exists && s.data().open); render(); }, () => {});
 }
 if (self.claude?.use) start(); else addEventListener('load', () => self.claude?.use ? start() : ($('wall').innerHTML = '<div class="empty">請在 Claude 中開啟此頁面。</div>'));
 render();
