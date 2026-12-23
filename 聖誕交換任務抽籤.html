@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>聖誕交換任務抽籤</title>
+<meta name="claude:search" content="A Christmas task-exchange board where each participant writes one or more support vouchers they are willing to do for a colleague, such as running errands or bringing snacks. The host then runs a draw that assigns every voucher to someone other than its writer, each person receiving as many as they put in, and everyone sees who got which voucher. Dark pine-green and gold holiday styling, like a Secret Santa or gift-exchange draw tool.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf6ea,#0b2a20);--ink:light-dark(#1d2a22,#f4ecd6);--pine:#0f3d2e;--gold:#e9c46a;--red:#c8312b;--card:light-dark(#fffdf6,#123a2c);--line:light-dark(#e4d9bd,#2b5a47);--soft:light-dark(#6b6a5a,#bcc8b8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;margin:0}
+.wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+header{background:var(--pine);color:#f7ecd0;padding:40px 0 34px;position:relative;overflow:hidden}
+header::before,header::after{content:"";position:absolute;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,#e9c46a33 0 2px,transparent 3px) 0 0/28px 28px;pointer-events:none}
+header::before{top:-120px;right:-80px}header::after{bottom:-180px;left:-100px}
+.lights{display:flex;gap:26px;justify-content:center;margin-bottom:22px}
+.lights i{width:10px;height:10px;border-radius:50%;background:var(--gold);box-shadow:0 0 12px var(--gold)}
+.lights i:nth-child(3n){background:#ff7b6b;box-shadow:0 0 12px #ff7b6b}
+@media(prefers-reduced-motion:no-preference){.lights i{animation:tw 2.4s infinite alternate}.lights i:nth-child(2n){animation-delay:1.2s}@keyframes tw{to{opacity:.35}}}
+header h1{font-size:clamp(32px,6vw,52px);font-weight:900;color:var(--gold);text-align:center}
+header p.sub{text-align:center;font-size:18px;margin:12px 0 18px;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chip{border:1px solid #e9c46a66;border-radius:99px;padding:4px 14px;font-size:14px}
+main{padding:28px 0 60px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:24px;align-items:start}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+section.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+h2{font-size:24px;margin-bottom:6px}
+.hint{color:var(--soft);font-size:14px;margin:0 0 14px}
+label{display:block;font-weight:700;margin:12px 0 6px}
+input,textarea{width:100%;font:16px/1.5 inherit;font-family:inherit;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+textarea{min-height:92px;resize:vertical}
+input:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.ideas{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.ideas button{min-height:36px;padding:4px 12px;font-size:14px;background:transparent;color:var(--ink);border:1px dashed var(--line);border-radius:99px;cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+.btn{min-height:44px;padding:8px 20px;border-radius:10px;border:0;font:700 16px/1 inherit;font-family:inherit;cursor:pointer;background:var(--red);color:#fff}
+.btn.alt{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.gold{background:var(--gold);color:#2a2105}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.mine{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.mine li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 8px 8px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg)}
+.mine li span{overflow-wrap:anywhere}
+.mine button{flex:none;min-width:44px;min-height:40px;border:0;border-radius:8px;background:transparent;color:var(--red);font:700 14px inherit;font-family:inherit;cursor:pointer}
+.mine button:disabled{opacity:.4;cursor:not-allowed}
+.mycard ul{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:10px;text-align:start}
+.mycard li{background:#ffffff1f;border-radius:10px;padding:10px 12px}
+.mycard li b{display:block;font-size:18px;overflow-wrap:anywhere}
+.rule{margin-top:16px;padding:12px 14px;border-radius:10px;background:light-dark(#f4ecd4,#0f3326);font-size:14px}
+.rule b{color:var(--red)}
+.msg{font-size:14px;color:var(--soft);min-height:1.4em;margin:8px 0 0}
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.v{position:relative;background:#fffdf4;color:#2a2a22;border-radius:10px;padding:16px 16px 12px;border:2px solid #e2cf96;box-shadow:0 2px 0 #e2cf96}
+.v::before{content:"";position:absolute;inset:5px;border:1px dashed #d9b75b;border-radius:6px;pointer-events:none}
+.v .no{font-size:12px;color:#9b7a24;font-weight:700}
+.v .t{font-size:17px;font-weight:700;margin:6px 0 10px;overflow-wrap:anywhere}
+.v .by{font-size:13px;color:#6c6450}
+.v.mine{border-color:var(--red);box-shadow:0 2px 0 var(--red)}
+.v.mine .no{color:var(--red)}
+.empty{color:var(--soft);padding:24px;text-align:center;border:1.5px dashed var(--line);border-radius:12px}
+.count{font-weight:900;color:var(--red)}
+#drawBand{background:var(--pine);color:#f7ecd0;margin-top:28px;border-radius:18px;padding:28px 22px}
+#drawBand h2{color:var(--gold)}
+#drawBand .hint{color:#cfdccf}
+.result{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:22px;margin-top:16px}
+@media(max-width:820px){.result{grid-template-columns:minmax(0,1fr)}}
+.mycard{background:var(--red);color:#fff;border-radius:14px;padding:22px;text-align:center}
+.mycard .lab{font-size:14px;opacity:.85}
+.mycard .big{font-size:24px;font-weight:900;margin:10px 0;overflow-wrap:anywhere}
+.mycard .from{font-size:15px}
+@media(prefers-reduced-motion:no-preference){.pop{animation:pop .6s ease-out}@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:start;padding:9px 8px;border-bottom:1px solid #ffffff22;vertical-align:top}
+th{color:var(--gold);font-weight:700}
+td{overflow-wrap:anywhere}
+.find{display:flex;gap:8px;margin-bottom:10px}
+.find input{background:#0b2a20;color:#f4ecd6;border-color:#2b5a47}
+.spin{font-size:clamp(20px,4vw,30px);font-weight:900;color:var(--gold);text-align:center;padding:26px 0;min-height:1.5em}
+footer{text-align:center;color:var(--soft);font-size:13px;padding:0 20px 30px}
+[hidden]{display:none!important}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:5.5em;margin-inline-start:-6em;white-space:normal;color:var(--gold)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <h1>聖誕交換「任務」抽籤</h1>
+    <p class="sub">今年不換禮物，換 2027 職場神隊友支援券！</p>
+    <div class="chips">
+      <span class="chip">115.12.24（四）12:00–13:30</span>
+      <span class="chip">林口聚餐餐廳</span>
+      <span class="chip">兌換期限：2027 全年</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="grid">
+    <section class="panel" id="formPanel">
+      <h2>寫下你的支援券</h2>
+      <p class="hint">寫下你願意為同事做的事，一個人可以投好幾張（最多 10 張），抽籤後會交給其他同事兌換。</p>
+      <form id="f">
+        <label for="name">你的名字</label>
+        <input id="name" maxlength="20" autocomplete="off" placeholder="例如：小美老師" required>
+        <label for="task">任務內容</label>
+        <textarea id="task" maxlength="60" placeholder="例如：幫忙跑腿郵局一次"></textarea>
+        <div class="ideas" id="ideas"></div>
+        <div class="row">
+          <button class="btn" id="save" type="submit">放進抽獎箱</button>
+        </div>
+        <p class="msg" id="msg" role="status"></p>
+        <div id="mineBox" hidden>
+          <label>我投的支援券（<span id="mineN">0</span> 張）</label>
+          <ul class="mine" id="mineList"></ul>
+        </div>
+      </form>
+      <div class="rule">
+        <b>✕ 不交換專業工作</b>（如代課、改作業、寫報告）<br>
+        ○ 歡迎交換跑腿、值日生、點心與傾聽！
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>抽獎箱 · <span class="count" id="n">0</span> 張</h2>
+      <p class="hint">大家寫好的支援券都在這裡，紅框是你自己的。</p>
+      <div class="wall" id="wall"><div class="empty">連線中…</div></div>
+    </section>
+  </div>
+
+  <section id="drawBand">
+    <h2>抽籤</h2>
+    <p class="hint" id="drawHint">等所有人都寫好後，由主持人按下抽籤。每張支援券都會交給「不是寫的人」。</p>
+    <div class="row" id="hostRow" hidden>
+      <button class="btn gold" id="drawBtn" type="button">開始抽籤</button>
+      <button class="btn alt" id="resetBtn" type="button" hidden style="color:#f7ecd0;border-color:#ffffff55">清除結果、重新開放</button>
+    </div>
+    <div class="spin" id="spin" hidden aria-live="polite"></div>
+    <div class="result" id="result" hidden>
+      <div class="mycard pop" id="mycard"></div>
+      <div>
+        <div class="find"><input id="q" placeholder="輸入名字查詢" aria-label="輸入名字查詢"></div>
+        <div class="scroll">
+          <table class="stack">
+            <thead><tr><th>抽到的人</th><th>拿到的支援券</th><th>向誰兌換</th></tr></thead>
+            <tbody id="tb"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>寫好後可隨時修改，抽籤後就鎖定囉。✨ 兌換期限貫穿 2027 全年</footer>
+
+<script>
+{
+const $ = i => document.getElementById(i);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const IDEAS = ['幫忙跑腿郵局一次','幫當值日生一週','請喝一杯飲料','帶一份手作點心','午餐時間專心傾聽 30 分鐘','幫忙整理教室一次'];
+$('ideas').innerHTML = IDEAS.map(t => `<button type="button" data-t="${esc(t)}">${esc(t)}</button>`).join('');
+$('ideas').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { $('task').value = b.dataset.t; $('task').dispatchEvent(new Event('input',{bubbles:true})); } });
+
+const MAX = 10;
+let db = null, me = null, owner = false, people = [], tasks = [], draw = null, busy = false;
+
+function setMsg(t){ $('msg').textContent = t; }
+// 舊格式 {name, task} 也能讀：轉成 items 陣列
+const itemsOf = d => Array.isArray(d.items) ? d.items.filter(x => x && x.t) : d.task ? [{ t: d.task, at: d.at || 0 }] : [];
+const myDoc = () => people.find(p => p.id === me);
+
+function render(){
+  const locked = !!draw;
+  const mine = myDoc(), myItems = mine ? mine.items : [];
+  $('n').textContent = tasks.length;
+  $('save').disabled = locked || !db || myItems.length >= MAX;
+  ['name','task'].forEach(i => $(i).disabled = locked || !db);
+  if (locked) setMsg('抽籤已完成，支援券已鎖定。');
+  else if (myItems.length >= MAX) setMsg(`已達上限 ${MAX} 張。`);
+
+  $('mineBox').hidden = !myItems.length;
+  $('mineN').textContent = myItems.length;
+  $('mineList').innerHTML = myItems.map((x,i) => `<li><span>${esc(x.t)}</span><button type="button" data-i="${i}" aria-label="刪除：${esc(x.t)}"${locked?' disabled':''}>刪除</button></li>`).join('');
+
+  $('wall').innerHTML = tasks.length ? tasks.map((t,i) => `
+    <div class="v${t.id===me?' mine':''}">
+      <div class="no">2027 任務券 No.${String(i+1).padStart(2,'0')}</div>
+      <div class="t">${esc(t.task)}</div>
+      <div class="by">— ${esc(t.name)}</div>
+    </div>`).join('') : '<div class="empty">還沒有人放支援券，來當第一個吧！</div>';
+
+  const writers = new Set(tasks.map(t => t.id)).size;
+  $('hostRow').hidden = !owner;
+  $('drawBtn').hidden = locked;
+  $('drawBtn').disabled = writers < 2 || busy;
+  $('resetBtn').hidden = !locked;
+  $('drawHint').textContent = locked
+    ? `抽籤完成！共 ${draw.pairs.length} 張支援券已分配。`
+    : owner ? `目前 ${writers} 人、共 ${tasks.length} 張，至少要 2 個人參加才能抽籤。你是主持人，準備好就按下抽籤。`
+            : '等所有人都寫好後，由主持人按下抽籤。每張支援券都會交給「不是寫的人」。';
+
+  $('result').hidden = !locked || busy;
+  if (locked && !busy) renderResult();
+}
+
+function renderResult(){
+  const got = draw.pairs.filter(x => x.to === me);
+  $('mycard').innerHTML = got.length
+    ? `<div class="lab">${esc(got[0].toName)}，你抽到 ${got.length} 張支援券</div>
+       <ul>${got.map(p => `<li><b>${esc(p.task)}</b>向 ${esc(p.fromName)} 兌換</li>`).join('')}</ul>
+       <div class="from" style="margin-top:12px">請在 2027 年內兌換 🎁</div>`
+    : `<div class="lab">這次你沒有參加抽籤</div><div class="big">看看大家抽到什麼吧！</div>`;
+  const q = $('q').value.trim();
+  const rows = draw.pairs.slice().sort((a,b) => a.toName.localeCompare(b.toName, 'zh-Hant')).filter(x => !q || x.toName.includes(q) || x.fromName.includes(q));
+  $('tb').innerHTML = rows.map(x => `<tr><td>${esc(x.toName)}</td><td>${esc(x.task)}</td><td>${esc(x.fromName)}</td></tr>`).join('')
+    || '<tr><td colspan="3">找不到符合的名字</td></tr>';
+}
+$('q').addEventListener('input', () => draw && renderResult());
+
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+// 分配規則：每張券都交給「不是寫的人」，而且每個人拿到的張數 = 自己投的張數（投幾張、換幾張）
+function assign(list){
+  const v = shuffle(list.slice()), n = v.length;
+  for (let tries = 0; tries < 300; tries++) {
+    const r = shuffle(v.map(x => x.id));
+    for (let i = 0; i < n; i++) if (r[i] === v[i].id) {
+      const j = [...Array(n).keys()].find(j => r[j] !== v[i].id && r[i] !== v[j].id);
+      if (j !== undefined) [r[i], r[j]] = [r[j], r[i]];
+    }
+    if (r.every((id, i) => id !== v[i].id)) return v.map((x, i) => pair(x, r[i]));
+  }
+  // 有人投的券超過總數一半時，無法「投幾張換幾張」，改成平均分給其他人
+  const got = {}; const ids = [...new Set(v.map(x => x.id))];
+  return v.map(x => {
+    const c = shuffle(ids.filter(id => id !== x.id)).sort((a, b) => (got[a] || 0) - (got[b] || 0))[0];
+    got[c] = (got[c] || 0) + 1; return pair(x, c);
+  });
+}
+function pair(x, to){ return { to, toName: people.find(p => p.id === to)?.name || '同事', task: x.task, fromName: x.name }; }
+
+async function saveMine(items){
+  const name = $('name').value.trim() || myDoc()?.name || '';
+  if (!items.length) return db.doc('tasks/' + me).delete();
+  return db.doc('tasks/' + me).set({ name, items, at: myDoc()?.at || Date.now() });
+}
+
+$('f').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (!db || !me || draw) return;
+  const name = $('name').value.trim(), task = $('task').value.trim();
+  if (!name) return setMsg('請先填寫你的名字。');
+  const items = (myDoc()?.items || []).slice();
+  if (!task) {
+    if (!items.length) return setMsg('請填寫任務內容。');
+    try { await saveMine(items); setMsg('名字已更新。'); } catch { setMsg('沒有存成功，請再試一次。'); }
+    return;
+  }
+  if (items.length >= MAX) return setMsg(`每人最多 ${MAX} 張。`);
+  $('save').disabled = true; setMsg('儲存中…');
+  try {
+    await saveMine([...items, { t: task, at: Date.now() }]);
+    $('task').value = ''; $('task').dispatchEvent(new Event('input', { bubbles: true }));
+    setMsg('已放進抽獎箱！可以繼續寫下一張。');
+  } catch { setMsg('沒有存成功，可能沒有寫入權限，請聯絡主持人。'); }
+  $('save').disabled = false;
+});
+
+$('mineList').addEventListener('click', async e => {
+  const b = e.target.closest('button[data-i]');
+  if (!b || !db || !me || draw) return;
+  const items = (myDoc()?.items || []).slice(); items.splice(+b.dataset.i, 1);
+  b.disabled = true;
+  try { await saveMine(items); setMsg('已刪除一張。'); } catch { setMsg('刪除失敗，請再試一次。'); b.disabled = false; }
+});
+
+$('drawBtn').addEventListener('click', async () => {
+  if (!db || new Set(tasks.map(t => t.id)).size < 2 || busy) return;
+  busy = true; render();
+  const spin = $('spin'); spin.hidden = false;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  for (let k = 0; k < (reduce ? 1 : 18); k++) {
+    spin.textContent = '🎄 ' + tasks[Math.floor(Math.random() * tasks.length)].task;
+    await new Promise(r => setTimeout(r, 90 + k * 8));
+  }
+  try { await db.doc('draw/result').set({ pairs: assign(tasks), at: Date.now() }); spin.hidden = true; }
+  catch { spin.textContent = '抽籤沒有存成功，請再試一次。'; }
+  busy = false; render();
+});
+
+$('resetBtn').addEventListener('click', async () => {
+  if (!db) return;
+  if ($('resetBtn').dataset.sure !== '1') { $('resetBtn').dataset.sure = '1'; $('resetBtn').textContent = '確定要清除？再按一次'; return; }
+  $('resetBtn').dataset.sure = ''; $('resetBtn').textContent = '清除結果、重新開放';
+  try { await db.doc('draw/result').delete(); } catch {}
+});
+
+async function start(){
+  const timer = setTimeout(() => { if (!tasks.length) $('wall').innerHTML = '<div class="empty">連線較慢，請稍候或重新整理頁面。</div>'; }, 10000);
+  const [d, u] = await Promise.all([claude.use('db'), claude.use('user')]);
+  if (!d) { clearTimeout(timer); $('wall').innerHTML = '<div class="empty">請先登入 Claude 才能參加交換。</div>'; return; }
+  db = d;
+  try { me = await u?.id(); owner = (await u?.isOwner()) ?? false; } catch {}
+  db.collection('tasks').onSnapshot(s => {
+    clearTimeout(timer);
+    people = s.docs.map(x => { const d = x.data(); return { id: x.id, name: d.name || '同事', at: d.at || 0, items: itemsOf(d) }; });
+    tasks = people.flatMap(p => p.items.map(it => ({ id: p.id, name: p.name, task: it.t, at: it.at || p.at })))
+                  .sort((a,b) => (a.at||0) - (b.at||0));
+    const mine = myDoc();
+    if (mine && !$('name').value) $('name').value = mine.name;
+    render();
+  }, () => { clearTimeout(timer); $('wall').innerHTML = '<div class="empty">讀取失敗，請重新整理頁面。</div>'; });
+  db.doc('draw/result').onSnapshot(s => { draw = s.exists ? s.data() : null; render(); }, () => {});
+}
+if (self.claude?.use) start(); else addEventListener('load', () => self.claude?.use ? start() : ($('wall').innerHTML = '<div class="empty">請在 Claude 中開啟此頁面。</div>'));
+render();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
